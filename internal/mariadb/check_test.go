@@ -23,7 +23,7 @@ func TestRunCheck(t *testing.T) {
 			WillReturnResult(sqlmock.NewResult(1, 1))
 		mock.ExpectQuery("SELECT uuid FROM status WHERE uuid = ?").
 			WithArgs(uuid).
-			WillReturnRows(sqlmock.NewRows([]string{"uuid"}).AddRow(uuid))
+			WillReturnRows(sqlmock.NewRows([]string{uuidColumn}).AddRow(uuid))
 		mock.ExpectExec("DELETE FROM status WHERE uuid = ?").
 			WithArgs(uuid).
 			WillReturnResult(sqlmock.NewResult(1, 1))
@@ -44,7 +44,7 @@ func TestRunCheck(t *testing.T) {
 			WillReturnResult(sqlmock.NewResult(1, 1))
 		mock.ExpectQuery("SELECT uuid FROM status WHERE uuid = ?").
 			WithArgs(uuid).
-			WillReturnRows(sqlmock.NewRows([]string{"uuid"}).AddRow(uuid))
+			WillReturnRows(sqlmock.NewRows([]string{uuidColumn}).AddRow(uuid))
 
 		err = mariadb.RunCheck(t.Context(), db, uuid, false)
 
@@ -98,7 +98,7 @@ func TestRunCheck(t *testing.T) {
 		mock.ExpectQuery("SELECT uuid FROM status WHERE uuid = ?").
 			WithArgs(uuid).
 			WillReturnRows(
-				sqlmock.NewRows([]string{"uuid"}).
+				sqlmock.NewRows([]string{uuidColumn}).
 					AddRow(uuid).
 					RowError(0, errors.New("scan boom")),
 			)
@@ -120,7 +120,7 @@ func TestRunCheck(t *testing.T) {
 			WillReturnResult(sqlmock.NewResult(1, 1))
 		mock.ExpectQuery("SELECT uuid FROM status WHERE uuid = ?").
 			WithArgs(uuid).
-			WillReturnRows(sqlmock.NewRows([]string{"uuid"}))
+			WillReturnRows(sqlmock.NewRows([]string{uuidColumn}))
 
 		err = mariadb.RunCheck(t.Context(), db, uuid, true)
 
@@ -139,7 +139,7 @@ func TestRunCheck(t *testing.T) {
 			WillReturnResult(sqlmock.NewResult(1, 1))
 		mock.ExpectQuery("SELECT uuid FROM status WHERE uuid = ?").
 			WithArgs(uuid).
-			WillReturnRows(sqlmock.NewRows([]string{"uuid"}).AddRow(uuid))
+			WillReturnRows(sqlmock.NewRows([]string{uuidColumn}).AddRow(uuid))
 		mock.ExpectExec("DELETE FROM status WHERE uuid = ?").
 			WithArgs(uuid).
 			WillReturnError(errors.New("delete failed"))
