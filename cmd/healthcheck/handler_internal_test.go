@@ -12,6 +12,9 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
+// uuidColumn is the status table column that the mocked SELECT returns.
+const uuidColumn = "uuid"
+
 func decodeHTTPBody(t *testing.T, resp *http.Response) string {
 	t.Helper()
 
@@ -99,7 +102,7 @@ func TestHealthHandler(t *testing.T) {
 
 		// A row exists but scanning it fails — this is the ErrScan path,
 		// distinct from the sql.ErrNoRows path that maps to ErrValidate.
-		rows := sqlmock.NewRows([]string{"uuid"}).
+		rows := sqlmock.NewRows([]string{uuidColumn}).
 			AddRow("any-uuid").
 			RowError(0, errors.New("scan failed"))
 
@@ -138,7 +141,7 @@ func TestHealthHandler(t *testing.T) {
 
 		mock.ExpectQuery("SELECT uuid FROM status WHERE uuid = ?").
 			WithArgs(sqlmock.AnyArg()).
-			WillReturnRows(sqlmock.NewRows([]string{"uuid"}))
+			WillReturnRows(sqlmock.NewRows([]string{uuidColumn}))
 
 		server := httptest.NewServer(
 			http.HandlerFunc(
@@ -171,7 +174,7 @@ func TestHealthHandler(t *testing.T) {
 
 		mock.ExpectQuery("SELECT uuid FROM status WHERE uuid = ?").
 			WithArgs(sqlmock.AnyArg()).
-			WillReturnRows(sqlmock.NewRows([]string{"uuid"}).AddRow("any-uuid"))
+			WillReturnRows(sqlmock.NewRows([]string{uuidColumn}).AddRow("any-uuid"))
 
 		server := httptest.NewServer(
 			http.HandlerFunc(
@@ -205,7 +208,7 @@ func TestHealthHandler(t *testing.T) {
 
 		mock.ExpectQuery("SELECT uuid FROM status WHERE uuid = ?").
 			WithArgs(sqlmock.AnyArg()).
-			WillReturnRows(sqlmock.NewRows([]string{"uuid"}).AddRow("any-uuid"))
+			WillReturnRows(sqlmock.NewRows([]string{uuidColumn}).AddRow("any-uuid"))
 
 		mock.ExpectExec("DELETE FROM status WHERE uuid = ?").
 			WithArgs(sqlmock.AnyArg()).
@@ -243,7 +246,7 @@ func TestHealthHandler(t *testing.T) {
 
 		mock.ExpectQuery("SELECT uuid FROM status WHERE uuid = ?").
 			WithArgs(sqlmock.AnyArg()).
-			WillReturnRows(sqlmock.NewRows([]string{"uuid"}).AddRow("any-uuid"))
+			WillReturnRows(sqlmock.NewRows([]string{uuidColumn}).AddRow("any-uuid"))
 
 		mock.ExpectExec("DELETE FROM status WHERE uuid = ?").
 			WithArgs(sqlmock.AnyArg()).

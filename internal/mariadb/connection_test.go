@@ -10,6 +10,14 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
+// Placeholder connection settings shared by the tests in this file.
+const (
+	testUser     = "user"
+	testPassword = "password"
+	testHost     = "host"
+	testDatabase = "database"
+)
+
 func TestValidate(t *testing.T) {
 	t.Run("should return error if user is empty", func(t *testing.T) {
 		err := (&mariadb.Connection{
@@ -22,7 +30,7 @@ func TestValidate(t *testing.T) {
 
 	t.Run("should return error if password is empty", func(t *testing.T) {
 		err := (&mariadb.Connection{
-			User:     "user",
+			User:     testUser,
 			Password: "",
 		}).Validate()
 
@@ -32,8 +40,8 @@ func TestValidate(t *testing.T) {
 
 	t.Run("should return error if host is empty", func(t *testing.T) {
 		err := (&mariadb.Connection{
-			User:     "user",
-			Password: "password",
+			User:     testUser,
+			Password: testPassword,
 			Host:     "",
 		}).Validate()
 
@@ -43,9 +51,9 @@ func TestValidate(t *testing.T) {
 
 	t.Run("should return error if port is empty", func(t *testing.T) {
 		err := (&mariadb.Connection{
-			User:     "user",
-			Password: "password",
-			Host:     "host",
+			User:     testUser,
+			Password: testPassword,
+			Host:     testHost,
 			Port:     "",
 		}).Validate()
 
@@ -55,9 +63,9 @@ func TestValidate(t *testing.T) {
 
 	t.Run("should return error if database is empty", func(t *testing.T) {
 		err := (&mariadb.Connection{
-			User:     "user",
-			Password: "password",
-			Host:     "host",
+			User:     testUser,
+			Password: testPassword,
+			Host:     testHost,
 			Port:     "3306",
 			Database: "",
 		}).Validate()
@@ -68,11 +76,11 @@ func TestValidate(t *testing.T) {
 
 	t.Run("should return error if port is not a number", func(t *testing.T) {
 		err := (&mariadb.Connection{
-			User:     "user",
-			Password: "password",
-			Host:     "host",
+			User:     testUser,
+			Password: testPassword,
+			Host:     testHost,
 			Port:     "invalid",
-			Database: "database",
+			Database: testDatabase,
 		}).Validate()
 
 		require.Error(t, err)
@@ -81,11 +89,11 @@ func TestValidate(t *testing.T) {
 
 	t.Run("should return error if port is out of range", func(t *testing.T) {
 		err := (&mariadb.Connection{
-			User:     "user",
-			Password: "password",
-			Host:     "host",
+			User:     testUser,
+			Password: testPassword,
+			Host:     testHost,
 			Port:     "65536",
-			Database: "database",
+			Database: testDatabase,
 		}).Validate()
 
 		require.Error(t, err)
@@ -100,7 +108,7 @@ func TestConnectDB_DSN_handlesSpecialChars(t *testing.T) {
 		Host:     "127.0.0.1",
 		Password: "p@ss:w/o?rd#",
 		Port:     "3306",
-		User:     "user",
+		User:     testUser,
 	}
 
 	db, err := conn.ConnectDB()
@@ -114,7 +122,7 @@ func TestConnectDB_DSN_handlesSpecialChars(t *testing.T) {
 
 func TestConnectDB_DSN_passwordRoundTrip(t *testing.T) {
 	cfg := mysql.NewConfig()
-	cfg.User = "user"
+	cfg.User = testUser
 	cfg.Passwd = "p@ss:w/o?rd#" //nolint:gosec // intentional test fixture for special-char password handling
 	cfg.Net = "tcp"
 	cfg.Addr = net.JoinHostPort("127.0.0.1", "3306")
@@ -125,7 +133,7 @@ func TestConnectDB_DSN_passwordRoundTrip(t *testing.T) {
 	parsed, err := mysql.ParseDSN(dsn)
 	require.NoError(t, err)
 	assert.Equal(t, "p@ss:w/o?rd#", parsed.Passwd)
-	assert.Equal(t, "user", parsed.User)
+	assert.Equal(t, testUser, parsed.User)
 	assert.Equal(t, "127.0.0.1:3306", parsed.Addr)
 	assert.Equal(t, "healthcheck", parsed.DBName)
 }
@@ -142,11 +150,11 @@ func TestConnectDB(t *testing.T) {
 
 	t.Run("should return error if connection fails", func(t *testing.T) {
 		conn := &mariadb.Connection{
-			User:     "user",
-			Password: "password",
-			Host:     "host",
+			User:     testUser,
+			Password: testPassword,
+			Host:     testHost,
 			Port:     "3306",
-			Database: "database",
+			Database: testDatabase,
 			Driver:   "unknown",
 		}
 
@@ -158,11 +166,11 @@ func TestConnectDB(t *testing.T) {
 
 	t.Run("should run successfully", func(t *testing.T) {
 		conn := &mariadb.Connection{
-			User:     "user",
-			Password: "password",
-			Host:     "host",
+			User:     testUser,
+			Password: testPassword,
+			Host:     testHost,
 			Port:     "3306",
-			Database: "database",
+			Database: testDatabase,
 			Driver:   "mysql",
 		}
 

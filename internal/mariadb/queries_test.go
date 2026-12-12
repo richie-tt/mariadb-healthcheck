@@ -10,6 +10,10 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
+// uuidColumn is the status table column that the mocked SELECT returns.
+// It is shared by the tests of this package.
+const uuidColumn = "uuid"
+
 func TestInsertRow(t *testing.T) {
 	t.Run("should return error if insert fails", func(t *testing.T) {
 		db, mock, err := sqlmock.New(sqlmock.QueryMatcherOption(sqlmock.QueryMatcherEqual))
@@ -57,7 +61,7 @@ func TestSelectRow(t *testing.T) {
 
 		mock.ExpectQuery("SELECT uuid FROM status WHERE uuid = ?").
 			WithArgs("1").
-			WillReturnRows(sqlmock.NewRows([]string{"uuid"}).AddRow("1"))
+			WillReturnRows(sqlmock.NewRows([]string{uuidColumn}).AddRow("1"))
 
 		row, err := mariadb.SelectRow(t.Context(), db, "1")
 
